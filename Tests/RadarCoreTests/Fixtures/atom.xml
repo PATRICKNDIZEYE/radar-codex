@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Radar Test Atom</title>
+  <entry>
+    <title>Africa startup funding round</title>
+    <link href="https://example.com/africa-startup" rel="alternate"/>
+    <updated>2026-06-07T11:30:00Z</updated>
+    <summary>A Kigali fintech raised funding for regional expansion.</summary>
+  </entry>
+</feed>
+

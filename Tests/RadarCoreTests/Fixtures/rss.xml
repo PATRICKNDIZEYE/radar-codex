@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Radar Test RSS</title>
+    <item>
+      <title>New GPT coding model released</title>
+      <link>https://example.com/model?utm_source=test</link>
+      <description><![CDATA[The API adds a larger context window for coding agents.]]></description>
+      <pubDate>Sun, 07 Jun 2026 10:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Security advisory for a critical dependency</title>
+      <link>https://example.com/security</link>
+      <description>A vulnerability has a published mitigation.</description>
+      <pubDate>Sun, 07 Jun 2026 09:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>
+
