@@ -87,4 +87,21 @@ struct RankingTests {
         #expect(result.count == 1)
         #expect(result[0].canonicalURL == "https://example.com/story")
     }
+
+    @Test
+    func matchesKeywordsOnWordBoundaries() {
+        let article = Article(
+            title: "Octopus encoding study examines antiviral reagent",
+            url: URL(string: "https://example.com/biology")!,
+            source: source,
+            publishedAt: Date(),
+            rawSummary: "A marine biology note about reef chemistry."
+        )
+
+        let scored = RelevanceScorer().score(article, source: source)
+
+        #expect(scored.breakdown.topicMatch == 0)
+        #expect(scored.breakdown.eventMatch == 0)
+        #expect(scored.breakdown.noisePenalty == 0)
+    }
 }
