@@ -44,4 +44,3 @@ public struct FeedClient: Sendable {
         return try parser.parse(data, source: source, fetchedAt: fetchedAt)
     }
 }
-

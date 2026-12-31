@@ -51,4 +51,3 @@ struct FeedParserTests {
         return try Data(contentsOf: url)
     }
 }
-

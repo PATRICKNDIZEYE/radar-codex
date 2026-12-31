@@ -64,4 +64,3 @@ public enum ActionType: String, Codable, CaseIterable, Sendable {
         }
     }
 }
-
