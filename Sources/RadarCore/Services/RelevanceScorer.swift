@@ -25,6 +25,31 @@ public struct RelevanceScorer: Sendable {
         self.minimumScore = minimumScore
     }
 
+    private static func matchCount(of keywords: [String], in text: String) -> Int {
+        keywords.reduce(0) { count, keyword in
+            count + (containsWholePhrase(keyword, in: text) ? 1 : 0)
+        }
+    }
+
+    private static func containsWholePhrase(_ phrase: String, in text: String) -> Bool {
+        var searchStart = text.startIndex
+        while let range = text.range(of: phrase, options: [.literal], range: searchStart..<text.endIndex) {
+            let beforeOK = range.lowerBound == text.startIndex
+                || !isWordCharacter(text[text.index(before: range.lowerBound)])
+            let afterOK = range.upperBound == text.endIndex
+                || !isWordCharacter(text[range.upperBound])
+            if beforeOK && afterOK {
+                return true
+            }
+            searchStart = text.index(after: range.lowerBound)
+        }
+        return false
+    }
+
+    private static func isWordCharacter(_ character: Character) -> Bool {
+        character.isLetter || character.isNumber
+    }
+
     public func score(
         _ article: Article,
         source: Source,
@@ -34,9 +59,9 @@ public struct RelevanceScorer: Sendable {
     ) -> ScoredArticle {
         let text = "\(article.title) \(article.rawSummary ?? "")".lowercased()
         let sourceTrust = source.trustScore >= 8 ? 10 : source.trustScore
-        let topicMatches = topicKeywords.filter(text.contains).count
-        let eventMatches = eventKeywords.filter(text.contains).count
-        let noiseMatches = noiseKeywords.filter(text.contains).count
+        let topicMatches = Self.matchCount(of: topicKeywords, in: text)
+        let eventMatches = Self.matchCount(of: eventKeywords, in: text)
+        let noiseMatches = Self.matchCount(of: noiseKeywords, in: text)
 
         let age = now.timeIntervalSince(article.publishedAt ?? article.fetchedAt)
         let freshness: Int

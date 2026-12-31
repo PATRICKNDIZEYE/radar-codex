@@ -42,6 +42,7 @@ private final class FeedXMLDelegate: NSObject, XMLParserDelegate {
     let fetchedAt: Date
     var articles: [Article] = []
 
+    private let dateParser = FeedDateParser()
     private var entry: Entry?
     private var text = ""
     private var currentElement = ""
@@ -129,8 +130,8 @@ private final class FeedXMLDelegate: NSObject, XMLParserDelegate {
                 title: entry.title,
                 url: url,
                 source: source,
-                publishedAt: FeedDateParser.date(from: entry.published)
-                    ?? FeedDateParser.date(from: entry.updated),
+                publishedAt: dateParser.date(from: entry.published)
+                    ?? dateParser.date(from: entry.updated),
                 fetchedAt: fetchedAt,
                 rawSummary: entry.summary
             )
@@ -138,20 +139,26 @@ private final class FeedXMLDelegate: NSObject, XMLParserDelegate {
     }
 }
 
-private enum FeedDateParser {
-    static func date(from value: String) -> Date? {
+private final class FeedDateParser {
+    private let internetDateTime = ISO8601DateFormatter()
+    private let internetDateTimeFractional: ISO8601DateFormatter
+    private let formatters: [DateFormatter]
+
+    init() {
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        self.internetDateTimeFractional = fractional
+        self.formatters = [
+            Self.formatter("EEE, dd MMM yyyy HH:mm:ss Z", locale: "en_US_POSIX"),
+            Self.formatter("EEE, d MMM yyyy HH:mm:ss Z", locale: "en_US_POSIX"),
+            Self.formatter("dd MMM yyyy HH:mm:ss Z", locale: "en_US_POSIX"),
+            Self.formatter("yyyy-MM-dd HH:mm:ss Z", locale: "en_US_POSIX")
+        ]
+    }
+
+    func date(from value: String) -> Date? {
         let value = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { return nil }
-
-        let internetDateTime = ISO8601DateFormatter()
-        let internetDateTimeFractional = ISO8601DateFormatter()
-        internetDateTimeFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let formatters = [
-            formatter("EEE, dd MMM yyyy HH:mm:ss Z", locale: "en_US_POSIX"),
-            formatter("EEE, d MMM yyyy HH:mm:ss Z", locale: "en_US_POSIX"),
-            formatter("dd MMM yyyy HH:mm:ss Z", locale: "en_US_POSIX"),
-            formatter("yyyy-MM-dd HH:mm:ss Z", locale: "en_US_POSIX")
-        ]
 
         return internetDateTimeFractional.date(from: value)
             ?? internetDateTime.date(from: value)
